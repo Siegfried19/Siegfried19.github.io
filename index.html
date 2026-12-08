@@ -1,86 +1,664 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>College Costs Narrative</title>
-  <style>
-    body{
-      font-family:Arial,Helvetica,sans-serif;
-      margin:20px;}
-    h1{
-      text-align:center;
-      margin-top:0;}
-    .button-container{
-      text-align:right;
-      margin-bottom:10px;}
-    button{
-      padding: 0.6em 1.2em; 
-      font-size: clamp(0.9rem, 2vw, 1.1rem);
-      border-radius: 4px;}
-    .scene{
-      display:none;
-      grid-template-columns:1fr 1fr;
-      grid-gap:20px;
-      align-items:start;}
-    .scene.active{
-      display:grid;}
-    .chart-box{
-      position:relative;}
-    svg{
-      border:1px solid #ccc;
-      background:#fafafa;}
-    .tooltip{
-      position:absolute;
-      background:#fff;
-      border:1px solid #ccc;
-      padding:6px 8px;
-      font-size:.8rem;
-      pointer-events:none;
-      box-shadow:0 2px 4px rgba(0,0,0,.15);}
-    .vline{stroke:#999;stroke-width:1;stroke-dasharray:3 2;}
-    .annotation path{stroke:#d62728;stroke-width:1.5px;fill:none;}
-    .annotation text{font-size:.75rem;}
-    .annotation-note-bg{fill:#fff;}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bowen Zheng · Wearable and surgical robots, from mechanism to learned control</title>
+<meta name="description" content="Bowen Zheng designs and builds exoskeleton hardware and trains reinforcement-learning policies in simulation for guidewire-and-catheter navigation.">
+<meta name="theme-color" content="#101012">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siegfried19.github.io/">
+<meta property="og:title" content="Bowen Zheng · Wearable and surgical robots, from mechanism to learned control">
+<meta property="og:description" content="I design and build exoskeleton hardware, and I train reinforcement-learning policies in simulation for guidewire-and-catheter navigation.">
+<meta property="og:image" content="https://siegfried19.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Machined aluminium hip exoskeleton parts on a wooden desk: four plates with hole patterns and several small brackets.">
+<meta name="twitter:image:alt" content="Machined aluminium hip exoskeleton parts on a wooden desk: four plates with hole patterns and several small brackets.">
+<link rel="image_src" href="assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bowen Zheng · Wearable and surgical robots, from mechanism to learned control">
+<meta name="twitter:description" content="I design and build exoskeleton hardware, and I train reinforcement-learning policies in simulation for guidewire-and-catheter navigation.">
+<meta name="twitter:image" content="https://siegfried19.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23101012'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='30' fill='%23F4F2EE'%3EBZ%3C/text%3E%3Crect x='14' y='50' width='36' height='4' fill='%23F08A5D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap">
+<script>(function(r){r.classList.add('js');document.addEventListener('DOMContentLoaded',function(){if(!r.classList.contains('menu-ready'))r.classList.remove('js')})})(document.documentElement)</script>
+<style>
+:root{
+  --ground:#F3F1EC; --ink:#1A1917; --ink2:#55524C; --rule:#D8D4CB;
+  --night:#101012; --nink:#F4F2EE; --nink2:#A9A69F; --acc-l:#B5431A; --acc-n:#F08A5D;
+  --acc:var(--acc-l); --fg:var(--ink); --fg2:var(--ink2); --line:var(--rule); --bg:var(--ground);
+  --sans:"Inter Tight",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --t-label:12.5px; --t-small:15px; --t-body:17.5px; --t-lead:22px; --t-h3:30px; --t-h2:44px;
+  --t-h1:clamp(38px,5.6vw,76px);
+  --gut:32px; --pad:128px; --r:6px; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width:719px){
+  :root{--t-body:17px; --t-lead:19px; --t-h3:25px; --t-h2:32px; --gut:20px; --pad:72px}
+}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:var(--t-body);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video,svg{display:block;max-width:100%}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+p{text-wrap:pretty}
+a{color:var(--acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding-block:max(.25em,4px)}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:2px}
+.night{--acc:var(--acc-n);--fg:var(--nink);--fg2:var(--nink2);--line:rgba(244,242,238,.18);background:var(--night);color:var(--nink)}
+.wrap{max-width:calc(1200px + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+.section{padding-block:var(--pad)}
+.label{font-family:var(--mono);font-size:var(--t-label);font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.h2{font-size:var(--t-h2);line-height:1.08;font-weight:600;letter-spacing:-.03em;text-wrap:balance;margin-bottom:48px}
+.muted{color:var(--fg2)}
+.nw{white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--acc-n);color:var(--night);font-weight:600;padding:12px 18px;border-radius:999px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.skip:focus{top:6px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;height:56px;background:var(--night);color:var(--nink);border-bottom:1px solid transparent}
+.nav.scrolled{border-bottom-color:rgba(244,242,238,.16)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{color:var(--nink);text-decoration:none;font-weight:600;letter-spacing:-.02em;font-size:var(--t-small);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;padding:0}
+.nav ul{display:flex;align-items:center;gap:4px}
+.nav a.nl{position:relative;color:var(--nink);text-decoration:none;font-size:var(--t-small);min-height:44px;display:inline-flex;align-items:center;padding:0 12px}
+.nav a.nl::after{content:"";position:absolute;left:12px;right:12px;bottom:9px;height:1px;background:var(--acc-n);transform:scaleX(0);transform-origin:0 50%}
+.nav a.nl[aria-current="true"]::after{transform:none}
+.nav a.nl:hover{color:var(--acc-n)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font-size:var(--t-small);font-weight:500;text-decoration:none;white-space:nowrap;border:1px solid transparent}
+.pill-solid{background:var(--acc);color:#fff}
+.night .pill-solid{color:var(--night)}
+.pill-solid:hover{background:var(--fg);color:var(--bg)}
+.night .pill-solid:hover{background:var(--nink);color:var(--night)}
+.pill-line{border-color:currentColor;color:var(--fg)}
+.pill-line:hover{border-color:var(--acc);color:var(--acc)}
+.nav .pill{padding:0 18px;margin-left:8px}
+.menu-btn{display:none}
+@media (max-width:719px){
+  html:not(.js) .nav{height:auto;position:relative}
+  html:not(.js) .nav .wrap{flex-wrap:wrap;gap:0;padding-block:6px}
+  html:not(.js) .nav ul{flex:1 0 100%;flex-wrap:wrap;gap:0 4px;padding-bottom:6px}
+  html:not(.js) .nav a.nl{padding:0 10px}
+  html:not(.js) .nav li:nth-child(1) a.nl{padding-left:0}
+  html:not(.js) .nav .pill{margin-left:0}
+  .js .menu-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(244,242,238,.4);background:transparent;color:var(--nink);font:inherit;font-size:var(--t-small);font-weight:500;cursor:pointer}
+  .js .menu-btn:hover{border-color:var(--acc-n);color:var(--acc-n)}
+  .js .nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--gut) 20px;background:var(--night);border-bottom:1px solid rgba(244,242,238,.1)}
+  .js .menu-btn[aria-expanded="true"] + ul{display:flex}
+  .js .nav li{border-bottom:1px solid rgba(244,242,238,.1)}
+  .js .nav li.nav-mail{border-bottom:0;padding-top:16px}
+  .js .nav a.nl{display:flex;width:100%;min-height:52px;padding:0}
+  .js .nav a.nl::after{left:0;right:auto;width:2em;bottom:12px}
+  .js .nav .pill{display:flex;width:100%;margin-left:0;min-height:48px}
+}
+
+/* hero */
+.hero{padding-top:72px;padding-bottom:64px}
+.hero .eyebrow{color:var(--nink2);margin-bottom:22px}
+.hero h1{font-size:var(--t-h1);line-height:1.04;font-weight:600;letter-spacing:-.035em;max-width:15.5em;text-wrap:balance}
+.hero h1 .h1b{display:inline-block}
+@media (min-width:720px){.hero h1 .h1b{white-space:nowrap}}
+@media (max-width:719px){.hero h1 .h1b{display:inline}}
+.hero .lead{margin-top:24px;max-width:36em;font-size:var(--t-lead);line-height:1.45;color:var(--nink2)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.strip{display:flex;gap:16px;margin-top:56px;height:300px}
+.tile{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 0}
+.tile .frame{flex:1;min-height:0}
+.tile figcaption{font-size:var(--t-small);color:var(--nink2);line-height:1.4}
+.tile.wide{flex-grow:1.6}
+.tile.narrow{flex-grow:.62}
+@media (max-width:719px){
+  .hero{padding-top:40px;padding-bottom:44px}
+  .actions{display:grid;grid-template-columns:1fr 1fr}
+  .actions .pill{padding:0 12px}
+  .strip{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:20px 12px;margin-top:40px}
+  .tile.wide{grid-column:1/-1}
+  .tile .frame{flex:none;aspect-ratio:4/3}
+  .tile.wide .frame{aspect-ratio:16/9}
+  .tile.vid{grid-column:1/-1;order:-1}
+  .tile.vid .frame{aspect-ratio:16/9}
+}
+
+/* figure frames */
+.frame{position:relative;border-radius:var(--r);overflow:hidden;background:#DDD9D0}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover}
+.frame.white{background:#fff}
+.frame.white img{object-fit:contain;padding:14px}
+.frame.dark{background:#0a0a0b}
+.frame.dark video{object-fit:contain}
+.tile .frame video{object-fit:cover}
+.night .frame{background:#1d1d20}
+.night .frame.white{background:#fff}
+.vbtn{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(16,16,18,.72);color:#F4F2EE;display:grid;place-items:center;cursor:pointer;padding:0}
+.vbtn:hover{background:rgba(16,16,18,.92)}
+.vbtn svg{width:16px;height:16px;fill:currentColor}
+.vbtn .i-play{display:none}
+.vbtn.is-paused .i-play{display:block}
+.vbtn.is-paused .i-pause{display:none}
+.vbtn:focus-visible{outline:3px solid var(--acc-n);outline-offset:2px}
+figcaption{font-size:var(--t-small);line-height:1.45;color:var(--fg2);margin-top:10px}
+.tile figcaption{margin-top:0}
+
+/* about */
+.about{display:grid;grid-template-columns:7fr 5fr;gap:72px;align-items:start}
+.about .statement{font-size:var(--t-lead);line-height:1.5;letter-spacing:-.01em;max-width:32em}
+.facts > div{display:grid;grid-template-columns:6.5em 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.facts > div:first-child{border-top:1px solid var(--rule)}
+.facts > div:last-child{border-bottom:0}
+.facts dt{color:var(--ink2);font-size:var(--t-small);padding-top:1px}
+.facts dd{font-size:var(--t-small);line-height:1.5}
+@media (max-width:899px){.about{grid-template-columns:1fr;gap:40px}}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-16px 0 24px}
+.fbtn{font:inherit;font-size:var(--t-small);font-weight:500;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #8E897F;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.fbtn .c{font-family:var(--mono);font-size:var(--t-label);color:var(--ink2)}
+.fbtn:hover{border-color:var(--ink)}
+.fbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.fbtn[aria-pressed="true"] .c{color:var(--ground)}
+.showing{margin-left:auto;color:var(--ink2);font-size:var(--t-small)}
+@media (max-width:719px){.fbtn{padding:0 12px;gap:6px}.showing{margin-left:0;width:100%;padding-top:4px}}
+
+/* project block: one anatomy for every project */
+.proj{display:grid;grid-template-columns:7fr 5fr;grid-template-areas:"media text";gap:64px;align-items:start;padding-block:72px;border-top:1px solid var(--rule)}
+.proj-media{grid-area:media;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0;align-items:start}
+.proj-media > figure{min-width:0}
+.proj-media > figure:first-child{grid-column:1/-1}
+.proj-media > figure:first-child .frame{aspect-ratio:3/2}
+.proj-media > figure .frame{aspect-ratio:4/3}
+.proj-media > .wide{grid-column:1/-1}
+.proj-text{grid-area:text;min-width:0;display:flex;flex-direction:column;gap:18px}
+html:not(.lay) .proj:nth-of-type(even),.lay .proj.flip{grid-template-columns:5fr 7fr;grid-template-areas:"text media"}
+.proj.nomedia,.proj:not(:has(.proj-media > *)){grid-template-columns:1fr;grid-template-areas:"text"}
+.proj.nomedia .proj-media,.proj:not(:has(.proj-media > *)) .proj-media{display:none}
+.proj.nomedia .proj-text,.proj:not(:has(.proj-media > *)) .proj-text{max-width:32em}
+@media (min-width:900px){
+  .proj-media{position:sticky;top:88px}
+  /* a project without figures becomes a deliberate two-column text row */
+  .proj.nomedia .proj-text{max-width:none;display:grid;grid-template-columns:5fr 7fr;grid-template-rows:auto auto 1fr;column-gap:64px;row-gap:18px;align-items:start}
+  .proj.nomedia .proj-text > *{grid-column:1}
+  .proj.nomedia .proj-text > .mine{grid-column:2;grid-row:1/span 3}
+  .proj.nomedia .proj-text > .keys{grid-column:2;grid-row:4}
+  .proj.nomedia .proj-text > .links{grid-column:2;grid-row:5}
+}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-family:var(--mono);font-size:var(--t-label);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.chip{display:inline-flex;align-items:flex-start;gap:8px;color:var(--ink)}
+.chip::before{content:"";flex:none;width:7px;height:7px;margin-top:.47em;border-radius:50%;background:var(--acc)}
+.proj h3{font-size:var(--t-h3);line-height:1.15;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.what{font-size:var(--t-lead);line-height:1.45;letter-spacing:-.01em}
+.mine b{font-weight:600}
+.others{color:var(--ink2)}
+.keys{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.keys:not(:has(li)){display:none}
+.keys li{font-size:var(--t-small);padding:10px 0 10px 18px;border-bottom:1px solid var(--rule);position:relative}
+.keys li::before{content:"";position:absolute;left:0;top:1.3em;width:8px;height:1px;background:var(--acc)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.chart{padding:24px 0 0}
+.chart svg{width:100%;overflow:visible}
+.chart text{font-family:var(--sans);font-size:15px;fill:var(--ink)}
+.chart text.v{font-family:var(--mono);font-weight:500}
+.chart text.k{fill:var(--acc)}
+.chart rect{fill:var(--ink)}
+.chart rect.k{fill:var(--acc)}
+.chart .note{font-size:var(--t-small);color:var(--ink2);margin-top:12px}
+@media (max-width:899px){
+  /* one column: lead figure, then the text, then any chart */
+  .proj,html:not(.lay) .proj:nth-of-type(even),.lay .proj.flip{display:flex;flex-direction:column;gap:28px;padding-block:48px}
+  .proj-media{display:contents}
+  .proj-media > figure{order:1;width:100%}
+  .proj-media > figure:first-child:not(.chart){order:-1}
+  .proj-media > figure:not(:first-child):not(.chart){display:none}
+  .proj-media > .chart{padding-top:0}
+  .proj-text{order:0;max-width:32em}
+}
+@media (min-width:720px) and (max-width:899px){.strip .tile.narrow{display:none}}
+@media (max-width:599px){.strip .tile:not(.vid){display:none}}
+
+/* other work */
+.olist{max-width:62em;border-top:1px solid var(--rule)}
+.olist li{display:grid;grid-template-columns:17em 1fr;gap:24px;padding:14px 0;border-bottom:1px solid var(--rule);font-size:var(--t-small)}
+.olist li:last-child{border-bottom:0}
+.olist .t{font-weight:500;font-size:var(--t-body)}
+.olist .d{color:var(--ink2);max-width:68ch}
+@media (max-width:719px){.olist li{grid-template-columns:1fr;gap:2px}}
+
+/* papers */
+.pubs{max-width:1080px;display:flex;flex-direction:column;gap:40px}
+.pgrp,.inprep{display:grid;grid-template-columns:11em 1fr;gap:16px 48px}
+.pgrp h3,.inprep h3{font-size:var(--t-small);font-weight:600;padding-top:14px}
+.pubs li{max-width:68ch;padding:14px 0;border-bottom:1px solid var(--rule);font-size:var(--t-small);line-height:1.55}
+.pubs li:first-child{border-top:1px solid var(--rule)}
+.pubs .me{font-weight:600}
+.pubs .kind{color:var(--ink2)}
+.pubs .sub{display:block;margin-top:6px;padding-left:16px;border-left:2px solid var(--rule)}
+.inprep:not(:has(li)){display:none}
+@media (max-width:719px){.pgrp,.inprep{grid-template-columns:1fr;gap:4px}.pgrp h3,.inprep h3{padding-top:0}}
+
+/* contact */
+#work,#papers{scroll-margin-top:calc(40px - var(--pad))}
+.contact .h2{margin-bottom:0}
+.mail{display:inline-block;margin-top:20px;font-size:var(--t-h2);font-weight:500;letter-spacing:-.03em;line-height:1.15;color:var(--nink);text-decoration-color:var(--acc-n);word-break:break-all}
+.mail:hover{color:var(--acc-n)}
+.contact .links{margin-top:28px}
+footer.night{padding-block:0 40px}
+footer p{border-top:1px solid rgba(244,242,238,.16);padding-top:20px;color:var(--nink2)}
+
+/* motion: everything below runs only when the visitor has not asked for reduced motion */
+@media (prefers-reduced-motion:no-preference){
+  .nav{transition:border-color .3s var(--ease)}
+  .nav a.nl::after{transition:transform .35s var(--ease)}
+  .nav a.nl,.pill,.fbtn,.menu-btn{transition:color .2s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+  .pill:hover{transform:translateY(-1px)}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .anim .hv{animation:up .65s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+  .anim .rv{transition:opacity .65s var(--ease),transform .65s var(--ease)}
+  .anim .rv:not(.in){opacity:0;transform:translateY(14px)}
+  .anim .proj.rv:not(.in){opacity:1;transform:none}
+  .anim .proj.rv:not(.in) > .proj-media,.anim .proj.rv:not(.in) > .proj-text{opacity:0;transform:translateY(14px)}
+  .anim .proj > .proj-media,.anim .proj > .proj-text{transition:opacity .65s var(--ease),transform .65s var(--ease)}
+  .anim .proj > .proj-text{transition-delay:80ms}
+  .anim .rv.now,.anim .rv.now > .proj-media,.anim .rv.now > .proj-text{transition:none}
+  .anim .chart rect{transform-box:fill-box;transform-origin:0 50%;transition:transform .7s var(--ease)}
+  .anim .chart text.v{transition:opacity .4s var(--ease) .35s}
+  .anim .chart:not(.go) rect{transform:scaleX(0)}
+  .anim .chart:not(.go) text.v{opacity:0}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s;animation-timing-function:var(--ease)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:899px){
+  /* in one column the figures are direct flex items, so they carry the reveal themselves */
+  .anim .proj.rv:not(.in) > .proj-media > figure{opacity:0;transform:translateY(14px)}
+  .anim .proj > .proj-media > figure{transition:opacity .65s var(--ease),transform .65s var(--ease)}
+  .anim .rv.now > .proj-media > figure{transition:none}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .frame img{transition:transform .6s var(--ease)}
+  .frame:hover img{transform:scale(1.03)}
+}
+@media print{.anim .rv,.anim .rv>.proj-media,.anim .rv>.proj-media>figure,.anim .rv>.proj-text,.anim .hv{opacity:1!important;transform:none!important;animation:none!important}.anim .chart rect{transform:none!important}.anim .chart text.v{opacity:1!important}.proj-media{position:static}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
-
 <body>
-<h1>U.S. bachelor’s degree are less affordable</h1>
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="button-container">
-    <button id="previous">Previous</button><button id="next">Next</button>
-</div>
+<header class="nav night">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top">Bowen Zheng</a>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+    <ul id="nav-menu">
+      <li><a class="nl" href="#about">About</a></li>
+      <li><a class="nl" href="#work">Work</a></li>
+      
+      <li><a class="nl" href="#contact">Contact</a></li>
+      <li class="nav-mail"><a class="pill pill-solid" href="mailto:bz2896@nyu.edu">Email</a></li>
+    </ul>
+  </nav>
+</header>
 
-<div id="scene-0" class="scene active">
-  <div class="text">
-    <h2>1.Tuition Outpaces Inflation</h2>
-    <p>For two decades, tuition has sprinted ahead of everyday prices and gap widens each year</p>
+<main id="main">
+
+<section class="night hero" id="top" aria-labelledby="hero-h">
+  <div class="wrap">
+    <p class="label eyebrow hv" style="--i:0"><span class="nw">PhD researcher ·</span> <span class="nw">Biomedical Engineering ·</span> <span class="nw">NYU · BIRO Lab</span></p>
+    <h1 id="hero-h"><span class="h1b hv" style="--i:1">Wearable and surgical robots,</span> <span class="h1b hv" style="--i:2">from mechanism to learned control.</span></h1>
+    <p class="lead hv" style="--i:3">I design and build exoskeleton hardware, and I train reinforcement-learning policies in simulation for guidewire-and-catheter navigation.</p>
+    <div class="actions hv" style="--i:4">
+      <a class="pill pill-solid" href="#work">See the projects</a>
+      <a class="pill pill-line" href="mailto:bz2896@nyu.edu">Email me</a>
+    </div>
+    <div class="strip" role="region" aria-label="Project photos and video">
+      <figure class="tile wide hv" style="--i:5">
+        <div class="frame"><img src="assets/img/hip-machined-parts-800.jpg" srcset="assets/img/hip-machined-parts-800.jpg 800w, assets/img/hip-machined-parts-1600.jpg 1600w" sizes="(min-width: 720px) 560px, 100vw" width="1600" height="886" loading="eager" fetchpriority="high" decoding="async" style="object-position:50% 52%" alt="Machined aluminium hip exoskeleton parts on a wooden desk: four plates with hole patterns and several small brackets."></div>
+        <figcaption>Machined V3 hip exoskeleton parts, 2026</figcaption>
+      </figure>
+      <figure class="tile vid hv" style="--i:6">
+        <div class="frame dark"><video data-loop data-name="actuator video" controls muted playsinline loop preload="none" poster="assets/img/ovsa-deflection-poster.jpg" width="960" height="540" aria-label="Close-up video of the white 3D-printed actuator: the cam linkage between the plates deflects as the top plate is pushed."><source src="assets/video/ovsa-deflection.mp4" type="video/mp4"></video></div>
+        <figcaption>3D-printed variable stiffness actuator: the linkage deflects under a push</figcaption>
+      </figure>
+      
+            <figure class="tile narrow hv" style="--i:7">
+        <div class="frame white"><img src="assets/img/ovsa-machined-render-800.jpg" srcset="assets/img/ovsa-machined-render-800.jpg 800w, assets/img/ovsa-machined-render-1600.jpg 1600w" sizes="(min-width: 720px) 220px, 50vw" width="1600" height="1470" loading="eager" decoding="async" alt="Render of the machined variable stiffness actuator: a three-lobed top plate with a bearing ring, cam blocks, a ring gear with pinion, rail carriages and a base plate, on white."></div>
+        <figcaption>CAD of the machined actuator</figcaption>
+      </figure>
+      
+    </div>
   </div>
-  <div class="chart-box"><svg id="chart" width="600" height="420"></svg></div>
-</div>
+</section>
 
-<div id="scene-1" class="scene">
-  <div class="text">
-    <h2>2.Incomes Can’t Catch Tuition</h2>
-    <p>Since 2000, public school tuition fee has risen much faster as the median paycheck. Althouth recent wage gains slowed the climb, 
-      yet the tuition-to-income ration still from 8% to 12.1%</p>
+<section class="section" id="about" data-nav="about" aria-labelledby="ab-h">
+  <div class="wrap about">
+    <div class="rv">
+      <h2 id="ab-h" class="h2">About</h2>
+      <p class="statement">I am a mechanical engineer working on wearable and surgical robots. At NYU's BIRO Lab I designed the frame of the lab's V3 hip exoskeleton, from a carbon-fibre nylon print to a machined-aluminium build, designed a self-aligning knee exoskeleton, and train reinforcement-learning policies that steer a guidewire and catheter in simulation. I am looking for a hardware startup or R&amp;D team that carries a device from mechanism to a built prototype.</p>
+    </div>
+    <dl class="facts rv">
+      <div><dt>Now</dt><dd>PhD researcher, Biomedical Engineering, New York University. BIRO Lab, advisor Prof. Hao Su. Since 2025.</dd></div>
+      <div><dt>Before</dt><dd>M.S. Mechanical Engineering, University of Illinois Urbana-Champaign (2023–2025).<br>B.E. Mechanical Engineering, South China University of Technology (2019–2023).</dd></div>
+      
+      <div><dt>Code</dt><dd><a href="https://github.com/Siegfried19">github.com/Siegfried19</a></dd></div>
+    </dl>
   </div>
-  <div class="chart-box"><svg id="chart" width="600" height="420"></svg></div>
-</div>
+</section>
 
-<div id="scene-2" class="scene">
-  <div class="text">
-    <h2>3.Debt Soars, Salaries Lag</h2>
-    <p>Average student Debt have set new records every year, rising faster than starting salary. Students begin adult life with a higher repayment burden, making live milestones harder to reach.</p>
+<section class="section" id="work" data-nav="work" aria-labelledby="work-h" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="work-h" class="h2 rv" style="padding-top:var(--pad);border-top:1px solid var(--rule)">Selected work</h2>
+    <div class="filters" role="group" aria-label="Filter projects by area" hidden>
+      <button type="button" class="fbtn" data-f="all" aria-pressed="true">All <span class="c"></span></button>
+      <button type="button" class="fbtn" data-f="wearable" aria-pressed="false">Wearable <span class="c"></span></button>
+      <button type="button" class="fbtn" data-f="surgical" aria-pressed="false">Surgical <span class="c"></span></button>
+      <button type="button" class="fbtn" data-f="mechanism" aria-pressed="false">Mechanism <span class="c"></span></button>
+      <button type="button" class="fbtn" data-f="learning" aria-pressed="false">Learning <span class="c"></span></button>
+      <p class="showing"></p>
+    </div>
+
+    <div class="projects">
+
+    <article class="proj rv" id="p-hip" data-tags="wearable mechanism" aria-labelledby="p-hip-h">
+      <div class="proj-text">
+        <p class="meta"><span>Wearable · Mechanism</span><span class="chip">Built · Aug 2026</span></p>
+        <h3 id="p-hip-h">Hip exoskeleton V3 frame</h3>
+        <p class="what">The frame of the lab's rigid-frame V3 hip exoskeleton, taken from a carbon-fibre nylon print to an assembled machined-aluminium build.</p>
+        <p class="mine"><b>My part.</b> I designed V3, V3.2 and V3.3 (pre-tightened BOA cable attachment, left/right side angle, size-adjustment clamps), then the machined-aluminium version with internal wiring, and made its drawings. When the parts arrived I fixed an oxidation problem and assembled it. <span class="others">Others: earlier frames are a labmate's and earlier lab members'; the controller board is the lab's.</span></p>
+        <ul class="keys">
+          <li>3.1 kg printed, about 2.9 kg machined, both without electronics (design values, not a weigh-in).</li>
+          <li>Printed in carbon-fibre nylon (PAHT-CF, PPA-CF), then machined in aluminium (6061-T6 on the motor-holder drawing) from my two rounds of drawings with STEP files and a BOM.</li>
+          
+        </ul>
+      </div>
+      <div class="proj-media">
+        <figure>
+          <div class="frame"><img src="assets/img/hip-machined-parts-800.jpg" srcset="assets/img/hip-machined-parts-800.jpg 800w, assets/img/hip-machined-parts-1600.jpg 1600w" sizes="(min-width: 1000px) 660px, 100vw" width="1600" height="886" loading="lazy" decoding="async" style="object-position:50% 52%" alt="Machined aluminium hip exoskeleton parts on a wooden desk: four plates with hole patterns and several small brackets."></div>
+          <figcaption>Machined aluminium parts for the V3 frame, made from my drawings.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame white"><img src="assets/img/hip-v3-metal-cad-800.jpg" srcset="assets/img/hip-v3-metal-cad-800.jpg 800w, assets/img/hip-v3-metal-cad-908.jpg 908w" sizes="(min-width: 1000px) 320px, 50vw" width="908" height="1134" loading="lazy" decoding="async" alt="CAD drawing of the machined V3 hip exoskeleton frame: a back plate, a bent tubular waist frame, two hip joint discs and two thigh bars ending in cuff pads."></div>
+          <figcaption>CAD of the machined V3 frame.</figcaption>
+        </figure>
+        
+      </div>
+    </article>
+
+    <article class="proj rv" id="p-cath" data-tags="surgical learning" aria-labelledby="p-cath-h">
+      <div class="proj-text">
+        <p class="meta"><span>Surgical · Learning</span><span class="chip">Simulation · one vessel model</span></p>
+        <h3 id="p-cath-h">Guidewire and catheter navigation with reinforcement learning</h3>
+        <p class="what">A simulation environment and a world-model RL policy that steers a guidewire and a catheter one device at a time, guidewire leading, from the descending aorta into the right internal carotid, completing 93/100 and 92/100 episodes on unseen seeds (simulation only, one vessel model).</p>
+        <p class="mine"><b>My part.</b> I published and maintain the open-source repository neurovascular-gym (SOFA, a patched BeamAdapter, stEVE) and ran a collaborator's contact-aware TD-MPC2 agent on it, with modifications. I brought the simulated devices closer to the real ones (guidewire density, a hollow-tube catheter, per-device contact radii, the physics step and six BeamAdapter patches, four of them my own). <span class="others">Others: the agent is a collaborator's, built on TD-MPC2 (Hansen et al.); some code is adapted from the lab's repository with consent, and labmates handled parts of the pipeline.</span></p>
+        <ul class="keys">
+          <li>The default guidewire density made a 200 mm guidewire weigh about 2.5 kg instead of about 0.8 g; I corrected it.</li>
+          <li>Simulated catheter cantilever test within 1% of hollow-tube theory.</li>
+        </ul>
+        <p class="links"><a class="pill pill-line" href="https://github.com/Siegfried19/neurovascular-gym">neurovascular-gym on GitHub</a></p>
+      </div>
+      <div class="proj-media">
+        
+        <figure class="chart wide">
+          <svg height="176" role="img" aria-label="In simulation: plain reinforcement learning from the insertion point without a teacher, 0 in all five variants; released policy, 93 of 100 episodes on seed batch 1 and 92 of 100 on seed batch 2.">
+            <text x="0" y="14">Plain RL, no teacher (all five variants)</text>
+            <rect x="0" y="24" width="1" height="16"/>
+            <text class="v" x="12" y="37">0</text>
+            <text x="0" y="74">Released policy, seed batch 1</text>
+            <rect class="k" x="0" y="84" width="74.4%" height="16"/>
+            <text class="v k" x="74.4%" dx="10" y="97">93</text>
+            <text x="0" y="134">Released policy, seed batch 2</text>
+            <rect class="k" x="0" y="144" width="73.6%" height="16"/>
+            <text class="v k" x="73.6%" dx="10" y="157">92</text>
+          </svg>
+          <figcaption>Completed episodes out of 100, in simulation (one vessel model), on unseen seeds with target points held out from training. An episode counts when the guidewire reaches a target in the right internal carotid and the catheter follows past the carotid bifurcation, within 800 steps. Plain RL from the insertion point without a teacher never got past the aortic arch.</figcaption>
+        </figure>
+        
+      </div>
+    </article>
+
+    <article class="proj rv" id="p-knee" data-tags="wearable mechanism" aria-labelledby="p-knee-h">
+      <div class="proj-text">
+        <p class="meta"><span>Wearable · Mechanism</span><span class="chip">Worn Oct 2026 · no results yet</span></p>
+        <h3 id="p-knee-h">Self-aligning knee exoskeleton</h3>
+        <p class="what">A powered knee exoskeleton with a passive R1-P-R2 joint chain on the shank, and a twist/wrench (screw-theory) analysis of which passive joints let the frame follow the knee while keeping it from shifting.</p>
+        <p class="mine"><b>My part.</b> I designed the exoskeleton and its joint chain, did the twist/wrench analysis, and am writing the manuscript as 1st author. <span class="others">Others: labmates and my advisor are co-authors.</span></p>
+        <ul class="keys">
+          
+        </ul>
+      </div>
+      <div class="proj-media">
+
+      </div>
+    </article>
+
+    <article class="proj rv" id="p-vsa" data-tags="mechanism" aria-labelledby="p-vsa-h">
+      <div class="proj-text">
+        <p class="meta"><span>Mechanism</span><span class="chip">Published · 2024</span></p>
+        <h3 id="p-vsa-h">Origami-inspired variable stiffness actuator</h3>
+        <p class="what">A compliant robot joint whose stiffness can be adjusted (from zero to infinity in theory), designed to absorb impacts for safer human–robot interaction and published in the ASME Journal of Mechanisms and Robotics.</p>
+        <p class="mine"><b>My part.</b> I am 1st author of the paper (corresponding author: L. Xie). For my bachelor thesis (defended May 2023) I designed a machined version in aluminium alloy and stainless steel and tested it under rubber-hammer impact.</p>
+        <ul class="keys">
+          <li>Peak impact torque fell from 16.87 N·m (cantilever bolted to the motor) to 3.23 N·m through the thesis prototype at the lower-stiffness of its two tested settings, about 81% lower (no repeat trials reported).</li>
+          <li>Thesis prototype: 140 mm diameter, 80 mm thick, 1.32 kg, 10 N·m designed maximum output torque.</li>
+          <li>Journal prototype, mainly 3D-printed: 1.14 kg, ±180° range of motion.</li>
+        </ul>
+        <p class="links"><a class="pill pill-line" href="https://doi.org/10.1115/1.4062499">Paper · doi:10.1115/1.4062499</a></p>
+      </div>
+      <div class="proj-media">
+        <figure>
+          <div class="frame"><img src="assets/img/ovsa-machined-800.jpg" srcset="assets/img/ovsa-machined-800.jpg 800w, assets/img/ovsa-machined-1258.jpg 1258w" sizes="(min-width: 1000px) 660px, 100vw" width="1258" height="1174" loading="lazy" decoding="async" style="object-position:50% 45%" alt="Machined aluminium variable stiffness actuator on a wooden desk: a top plate with a large bearing, a cam-and-roller linkage between plates, and a ring gear with a small pinion below."></div>
+          <figcaption>The machined thesis prototype, aluminium alloy and stainless steel.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame dark" style="aspect-ratio:16/9"><video data-loop data-name="actuator deflection video" controls muted playsinline loop preload="none" poster="assets/img/ovsa-deflection-poster.jpg" width="960" height="540" aria-label="Close-up video of the white 3D-printed actuator: the cam linkage between the plates deflects as the top plate is pushed."><source src="assets/video/ovsa-deflection.mp4" type="video/mp4"></video></div>
+          <figcaption>The printed prototype's linkage deflecting as the top plate is pushed.</figcaption>
+        </figure>
+        <figure>
+          <div class="frame white"><img src="assets/img/ovsa-cutaway-800.jpg" srcset="assets/img/ovsa-cutaway-800.jpg 800w, assets/img/ovsa-cutaway-1600.jpg 1600w" sizes="(min-width: 1000px) 320px, 50vw" width="1600" height="1936" loading="lazy" decoding="async" alt="Cutaway render of the printed actuator: a green outer housing cut open to show white cam plates, purple linkages, a teal ring gear and red rail carriages above a black motor."></div>
+          <figcaption>Cutaway render of the 3D-printed prototype.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    </div>
   </div>
-  <div class="chart-box"><svg id="chart" width="600" height="420"></svg></div>
-</div>
+</section>
 
-<div id="controls" style="margin-top:10px;"></div>
+<section class="section" data-nav="work" aria-labelledby="ow-h" style="padding-top:0;padding-bottom:calc(var(--pad)/2)">
+  <div class="wrap">
+    <h2 id="ow-h" class="h2 rv">Other work</h2>
+    <ul class="olist rv" role="list">
+            <li><p class="t">Musculoskeletal simulation of exoskeleton assistance</p><p class="d">Lab work in progress, unpublished.</p></li>
+      
+            <li><p class="t">Upper-limb rehabilitation exoskeleton</p><p class="d">SCUT, 2021–2022: mechanical design, finite-element studies and machining drawings for a motorised arm exoskeleton.</p></li>
+      
+      <li><p class="t">Adaptive impedance control</p><p class="d">UIUC (2024–2025, Prof. Naira Hovakimyan): an L1-adaptive impedance controller, tested in simulation on variable-stiffness and series-elastic actuator models.</p></li>
+      <li><p class="t"><a href="https://github.com/Siegfried19/Asteroid-Belt-Runner">Asteroid-Belt-Runner</a></p><p class="d">PPO agent in MuJoCo flying a spacecraft through an asteroid belt; 63% success over 100 episodes with simplified dynamics on a sparse belt, straight traverse.</p></li>
+      <li><p class="t"><a href="https://github.com/Siegfried19/solidworks-gear-generator">solidworks-gear-generator</a></p><p class="d">SOLIDWORKS add-in (C#, MIT) for involute spur, helical and internal ring gears. Built with an AI coding assistant.</p></li>
+      <li><p class="t"><a href="https://github.com/Siegfried19/OrcaPresetAssistant">OrcaPresetAssistant</a></p><p class="d">Preset versioning, rollback and print archiving inside OrcaSlicer; early Windows preview.</p></li>
+    </ul>
+  </div>
+</section>
 
-<script src="https://d3js.org/d3.v7.min.js"></script>
-<script src="https://unpkg.com/d3-annotation@2.5.1"></script>
-<script type="module" src="js/main.js"></script>
+<section class="section night contact" id="contact" data-nav="contact" aria-labelledby="ct-h">
+  <div class="wrap rv">
+    <h2 id="ct-h" class="h2">Contact</h2>
+    <a class="mail" href="mailto:bz2896@nyu.edu">bz2896@nyu.edu</a>
+    <div class="links">
+      <a class="pill pill-line" href="https://github.com/Siegfried19">GitHub · Siegfried19</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="night">
+  <div class="wrap"><p class="label">Last updated December 2026.</p></div>
+</footer>
+
+<script>
+(function(){
+  /* First action: switch on the hidden starting states, but only when the reveal can actually run.
+     If anything below throws, the class is removed again so the whole page stays visible. */
+  var root=document.documentElement;
+  var motion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+  var canIO='IntersectionObserver' in window;
+  if(motion&&canIO)root.classList.add('anim');
+  function safe(fn){try{fn()}catch(e){root.classList.remove('anim');if(window.console)console.warn(e)}}
+  function arr(sel,ctx){return [].slice.call((ctx||document).querySelectorAll(sel))}
+
+  /* reveal on scroll */
+  var rvs=[];
+  function show(el,now){if(now)el.classList.add('now');el.classList.add('in')}
+  function inView(el){var r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<window.innerHeight}
+  function revealNow(){rvs.forEach(function(el){if(!el.classList.contains('in')&&inView(el))show(el,true)})}
+  function revealTarget(t){if(!t)return;var r=t.closest&&t.closest('.rv');if(r)show(r,true);arr('.rv',t).forEach(function(el){if(inView(el))show(el,true)})}
+  safe(function(){
+    arr('.inprep').forEach(function(el){el.classList.add('rv')});
+    rvs=arr('.rv');
+    if(!root.classList.contains('anim'))return;
+    revealNow();
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting&&(e.intersectionRatio>=.12||e.intersectionRect.height>=window.innerHeight*.12)){show(e.target);io.unobserve(e.target)}
+    })},{threshold:[0,.06,.12,.25]});
+    rvs.forEach(function(el){if(!el.classList.contains('in'))io.observe(el)});
+    window.addEventListener('hashchange',function(){revealTarget(document.getElementById(location.hash.slice(1)));requestAnimationFrame(revealNow)});
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)setTimeout(function(){revealTarget(document.getElementById(a.getAttribute('href').slice(1)));revealNow()},0)});
+    document.addEventListener('focusin',function(e){var r=e.target.closest&&e.target.closest('.rv');if(r&&!r.classList.contains('in'))show(r,true)});
+    window.addEventListener('load',function(){
+      /* re-align a hash target once fonts and the filter bar have settled the layout */
+      var t=location.hash&&document.getElementById(location.hash.slice(1));
+      if(t&&window.scrollY>0&&Math.abs(t.getBoundingClientRect().top-56)>24)t.scrollIntoView();
+      requestAnimationFrame(revealNow);
+    });
+    if(location.hash)revealTarget(document.getElementById(location.hash.slice(1)));
+    window.addEventListener('beforeprint',function(){rvs.forEach(function(el){show(el,true)});arr('.chart').forEach(function(c){c.classList.add('go')})});
+  });
+
+  /* bar charts grow when they scroll into view */
+  safe(function(){
+    var charts=arr('.chart');
+    if(!root.classList.contains('anim')){charts.forEach(function(c){c.classList.add('go')});return}
+    var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('go');cio.unobserve(e.target)}})},{threshold:.35});
+    charts.forEach(function(c){cio.observe(c)});
+  });
+
+  /* mechanism videos: loop while at least half visible, with a pause/play button */
+  safe(function(){
+    if(!motion||!canIO)return;
+    var ICON='<svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>';
+    var vio=new IntersectionObserver(function(es){es.forEach(function(e){
+      var v=e.target;
+      if(e.intersectionRatio>=.5){if(!v._userPaused){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+      else if(!v.paused)v.pause()
+    })},{threshold:[0,.5,1]});
+    arr('video[data-loop]').forEach(function(v){
+      v.muted=true;v.loop=true;v.removeAttribute('controls');
+      var name=v.getAttribute('data-name')||'video';
+      var b=document.createElement('button');b.type='button';b.className='vbtn';b.innerHTML=ICON;
+      function sync(){var playing=!v.paused;b.setAttribute('aria-label',(playing?'Pause ':'Play ')+name);b.classList.toggle('is-paused',!playing)}
+      b.addEventListener('click',function(){if(v.paused){v._userPaused=false;var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v._userPaused=true;v.pause()}});
+      v.addEventListener('play',sync);v.addEventListener('pause',sync);
+      v.parentNode.appendChild(b);sync();vio.observe(v);
+    });
+  });
+
+  /* nav: hairline after scrolling, current section marked */
+  safe(function(){
+    var bar=document.querySelector('header.nav');
+    var links=arr('.nav a.nl');
+    var secs=arr('main section[data-nav]');
+    var ticking=false;
+    function update(){
+      ticking=false;
+      bar.classList.toggle('scrolled',window.scrollY>4);
+      var cur=null,line=window.innerHeight*.35;
+      secs.forEach(function(s){if(s.getBoundingClientRect().top<=line)cur=s.getAttribute('data-nav')});
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2&&secs.length)cur=secs[secs.length-1].getAttribute('data-nav');
+      links.forEach(function(a){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+    }
+    window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+    window.addEventListener('resize',update);
+    update();
+  });
+
+  /* phone menu */
+  safe(function(){
+    var btn=document.querySelector('.menu-btn');
+    var menu=document.getElementById('nav-menu');
+    var bar=document.querySelector('header.nav');
+    if(!btn||!menu)return;
+    var mq=window.matchMedia('(max-width:719px)');
+    function isOpen(){return btn.getAttribute('aria-expanded')==='true'}
+    function set(o){btn.setAttribute('aria-expanded',o?'true':'false');btn.textContent=o?'Close':'Menu'}
+    btn.addEventListener('click',function(){set(!isOpen())});
+    menu.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+    document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&isOpen()){set(false);btn.focus()}});
+    document.addEventListener('click',function(e){if(isOpen()&&!bar.contains(e.target))set(false)});
+    bar.addEventListener('focusout',function(e){if(isOpen()&&e.relatedTarget&&!bar.contains(e.relatedTarget))set(false)});
+    if(mq.addEventListener)mq.addEventListener('change',function(){if(!mq.matches&&isOpen())set(false)});
+    root.classList.add('menu-ready');
+  });
+
+  /* project filter: works from whatever article[data-tags] blocks are present */
+  safe(function(){
+    var list=document.querySelector('#work .projects');
+    var bar=document.querySelector('#work .filters');
+    if(!list||!bar)return;
+    var cards=arr('article[data-tags]',list);
+    if(!cards.length)return;
+    var btns=arr('.fbtn',bar);
+    var live=bar.querySelector('.showing');
+    var total=cards.length;
+    function has(c,f){return f==='all'||c.getAttribute('data-tags').split(/\s+/).indexOf(f)>-1}
+    function layout(){
+      var k=0;
+      cards.forEach(function(c){
+        var nm=!c.querySelector('.proj-media > *');
+        c.classList.toggle('nomedia',nm);
+        c.classList.toggle('flip',!c.hidden&&!nm&&k%2===1);
+        if(!c.hidden&&!nm)k++;
+      });
+      root.classList.add('lay');
+    }
+    btns.forEach(function(b){
+      var n=cards.filter(function(c){return has(c,b.getAttribute('data-f'))}).length;
+      b.querySelector('.c').textContent=n;
+      if(!n)b.hidden=true;
+    });
+    function apply(f){
+      var shown=0;want=f;
+      cards.forEach(function(c){var ok=has(c,f);c.hidden=!ok;if(ok){shown++;show(c,true)}});
+      btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-f')===f?'true':'false')});
+      layout();
+      live.textContent='Showing '+shown+' of '+total;
+    }
+    var want='all';
+    btns.forEach(function(b){b.addEventListener('click',function(){
+      want=b.getAttribute('data-f');
+      if(!motion||!document.startViewTransition){apply(want);return}
+      /* animated where supported; if the browser has not run the update within 300 ms
+         (for example a throttled background tab) the change is applied directly */
+      var done=false,vt=null;
+      try{vt=document.startViewTransition(function(){done=true;apply(want)})}catch(e){apply(want);return}
+      ['ready','finished','updateCallbackDone'].forEach(function(k){if(vt&&vt[k]&&vt[k].catch)vt[k].catch(function(){})});
+      setTimeout(function(){if(!done){apply(want);try{vt.skipTransition()}catch(e){}}},300);
+    })});
+    function unhide(id){
+      var t=id&&document.getElementById(id);if(!t)return;
+      var c=t.closest('[data-tags]');
+      if(c&&c.hidden){apply('all');requestAnimationFrame(function(){t.scrollIntoView();revealNow()})}
+    }
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t&&t.closest('[data-tags]')&&t.closest('[data-tags]').hidden)apply('all')}});
+    window.addEventListener('hashchange',function(){unhide(location.hash.slice(1))});
+    bar.hidden=false;
+    cards.forEach(function(c){c.hidden=false});
+    layout();
+    live.textContent='Showing '+total+' of '+total;
+    live.setAttribute('aria-live','polite');
+    unhide(location.hash.slice(1));
+  });
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,17 @@
+# Written by the build script. Only files that index.html refers to may be committed.
+*
+!*/
+!.gitignore
+!/img/hip-machined-parts-1600.jpg
+!/img/hip-machined-parts-800.jpg
+!/img/hip-v3-metal-cad-800.jpg
+!/img/hip-v3-metal-cad-908.jpg
+!/img/ovsa-cutaway-1600.jpg
+!/img/ovsa-cutaway-800.jpg
+!/img/ovsa-deflection-poster.jpg
+!/img/ovsa-machined-1258.jpg
+!/img/ovsa-machined-800.jpg
+!/img/ovsa-machined-render-1600.jpg
+!/img/ovsa-machined-render-800.jpg
+!/og.jpg
+!/video/ovsa-deflection.mp4

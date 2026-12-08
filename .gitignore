@@ -1,0 +1,14 @@
+# Local working files, not part of the site
+_private/
+
+# Page source; index.html is generated from it
+index.src.html
+
+# Local tooling
+.claude/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
