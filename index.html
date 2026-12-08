@@ -334,7 +334,7 @@ footer p{border-top:1px solid rgba(244,242,238,.16);padding-top:20px;color:var(-
   <div class="wrap about">
     <div class="rv">
       <h2 id="ab-h" class="h2">About</h2>
-      <p class="statement">I am a mechanical engineer working on wearable and surgical robots. At NYU's BIRO Lab I designed the frame of the lab's V3 hip exoskeleton, from a carbon-fibre nylon print to a machined-aluminium build, designed a self-aligning knee exoskeleton, and train reinforcement-learning policies that steer a guidewire and catheter in simulation. I am looking for a hardware startup or R&amp;D team that carries a device from mechanism to a built prototype.</p>
+      <p class="statement">I am a mechanical engineer working on wearable and surgical robots. At NYU's BIRO Lab I designed the frame of the lab's V3 hip exoskeleton, from a carbon-fibre nylon print to a machined-aluminium build, designed a self-aligning knee exoskeleton, and train reinforcement-learning policies that steer a guidewire and catheter in simulation.</p>
     </div>
     <dl class="facts rv">
       <div><dt>Now</dt><dd>PhD researcher, Biomedical Engineering, New York University. BIRO Lab, advisor Prof. Hao Su. Since 2025.</dd></div>
@@ -416,21 +416,6 @@ footer p{border-top:1px solid rgba(244,242,238,.16);padding-top:20px;color:var(-
       </div>
     </article>
 
-    <article class="proj rv" id="p-knee" data-tags="wearable mechanism" aria-labelledby="p-knee-h">
-      <div class="proj-text">
-        <p class="meta"><span>Wearable · Mechanism</span><span class="chip">Worn Oct 2026 · no results yet</span></p>
-        <h3 id="p-knee-h">Self-aligning knee exoskeleton</h3>
-        <p class="what">A powered knee exoskeleton with a passive R1-P-R2 joint chain on the shank, and a twist/wrench (screw-theory) analysis of which passive joints let the frame follow the knee while keeping it from shifting.</p>
-        <p class="mine"><b>My part.</b> I designed the exoskeleton and its joint chain, did the twist/wrench analysis, and am writing the manuscript as 1st author. <span class="others">Others: labmates and my advisor are co-authors.</span></p>
-        <ul class="keys">
-          
-        </ul>
-      </div>
-      <div class="proj-media">
-
-      </div>
-    </article>
-
     <article class="proj rv" id="p-vsa" data-tags="mechanism" aria-labelledby="p-vsa-h">
       <div class="proj-text">
         <p class="meta"><span>Mechanism</span><span class="chip">Published · 2024</span></p>
@@ -445,18 +430,17 @@ footer p{border-top:1px solid rgba(244,242,238,.16);padding-top:20px;color:var(-
         <p class="links"><a class="pill pill-line" href="https://doi.org/10.1115/1.4062499">Paper · doi:10.1115/1.4062499</a></p>
       </div>
       <div class="proj-media">
-        <figure>
-          <div class="frame"><img src="assets/img/ovsa-machined-800.jpg" srcset="assets/img/ovsa-machined-800.jpg 800w, assets/img/ovsa-machined-1258.jpg 1258w" sizes="(min-width: 1000px) 660px, 100vw" width="1258" height="1174" loading="lazy" decoding="async" style="object-position:50% 45%" alt="Machined aluminium variable stiffness actuator on a wooden desk: a top plate with a large bearing, a cam-and-roller linkage between plates, and a ring gear with a small pinion below."></div>
-          <figcaption>The machined thesis prototype, aluminium alloy and stainless steel.</figcaption>
-        </figure>
+        
         <figure>
           <div class="frame dark" style="aspect-ratio:16/9"><video data-loop data-name="actuator deflection video" controls muted playsinline loop preload="none" poster="assets/img/ovsa-deflection-poster.jpg" width="960" height="540" aria-label="Close-up video of the white 3D-printed actuator: the cam linkage between the plates deflects as the top plate is pushed."><source src="assets/video/ovsa-deflection.mp4" type="video/mp4"></video></div>
           <figcaption>The printed prototype's linkage deflecting as the top plate is pushed.</figcaption>
         </figure>
-        <figure>
-          <div class="frame white"><img src="assets/img/ovsa-cutaway-800.jpg" srcset="assets/img/ovsa-cutaway-800.jpg 800w, assets/img/ovsa-cutaway-1600.jpg 1600w" sizes="(min-width: 1000px) 320px, 50vw" width="1600" height="1936" loading="lazy" decoding="async" alt="Cutaway render of the printed actuator: a green outer housing cut open to show white cam plates, purple linkages, a teal ring gear and red rail carriages above a black motor."></div>
-          <figcaption>Cutaway render of the 3D-printed prototype.</figcaption>
+        
+                <figure>
+          <div class="frame white"><img src="assets/img/ovsa-machined-render-800.jpg" srcset="assets/img/ovsa-machined-render-800.jpg 800w, assets/img/ovsa-machined-render-1600.jpg 1600w" sizes="(min-width: 1000px) 320px, 50vw" width="1600" height="1470" loading="lazy" decoding="async" alt="Render of the machined variable stiffness actuator: a three-lobed top plate with a bearing ring, cam blocks, a ring gear with pinion, rail carriages and a base plate, on white."></div>
+          <figcaption>CAD of the machined thesis version.</figcaption>
         </figure>
+        
       </div>
     </article>
 
@@ -468,11 +452,7 @@ footer p{border-top:1px solid rgba(244,242,238,.16);padding-top:20px;color:var(-
   <div class="wrap">
     <h2 id="ow-h" class="h2 rv">Other work</h2>
     <ul class="olist rv" role="list">
-            <li><p class="t">Musculoskeletal simulation of exoskeleton assistance</p><p class="d">Lab work in progress, unpublished.</p></li>
       
-            <li><p class="t">Upper-limb rehabilitation exoskeleton</p><p class="d">SCUT, 2021–2022: mechanical design, finite-element studies and machining drawings for a motorised arm exoskeleton.</p></li>
-      
-      <li><p class="t">Adaptive impedance control</p><p class="d">UIUC (2024–2025, Prof. Naira Hovakimyan): an L1-adaptive impedance controller, tested in simulation on variable-stiffness and series-elastic actuator models.</p></li>
       <li><p class="t"><a href="https://github.com/Siegfried19/Asteroid-Belt-Runner">Asteroid-Belt-Runner</a></p><p class="d">PPO agent in MuJoCo flying a spacecraft through an asteroid belt; 63% success over 100 episodes with simplified dynamics on a sparse belt, straight traverse.</p></li>
       <li><p class="t"><a href="https://github.com/Siegfried19/solidworks-gear-generator">solidworks-gear-generator</a></p><p class="d">SOLIDWORKS add-in (C#, MIT) for involute spur, helical and internal ring gears. Built with an AI coding assistant.</p></li>
       <li><p class="t"><a href="https://github.com/Siegfried19/OrcaPresetAssistant">OrcaPresetAssistant</a></p><p class="d">Preset versioning, rollback and print archiving inside OrcaSlicer; early Windows preview.</p></li>
